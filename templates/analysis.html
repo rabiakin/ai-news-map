@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+
+<meta charset="UTF-8">
+<title>Analiz</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+background: linear-gradient(135deg,#020617,#0f172a);
+}
+</style>
+
+</head>
+
+<body class="text-white p-6">
+
+<div class="max-w-4xl mx-auto">
+
+<h1 class="text-3xl font-bold mb-8">📊 Haber Analizi</h1>
+
+<div class="bg-white/10 backdrop-blur p-6 rounded-xl border border-white/10">
+
+<canvas id="chart"></canvas>
+
+</div>
+
+</div>
+
+<script>
+
+fetch("/news")
+.then(res=>res.json())
+.then(data=>{
+
+let afet=0, spor=0, ekonomi=0;
+
+data.forEach(n=>{
+if(n.category==="afet") afet++;
+if(n.category==="spor") spor++;
+if(n.category==="ekonomi") ekonomi++;
+});
+
+new Chart(document.getElementById("chart"),{
+type:"doughnut",
+
+data:{
+labels:["Afet","Spor","Ekonomi"],
+datasets:[{
+data:[afet,spor,ekonomi],
+backgroundColor:["#ef4444","#22c55e","#facc15"]
+}]
+},
+
+options:{
+plugins:{
+legend:{
+labels:{color:"white"}
+}
+}
+}
+
+});
+
+});
+</script>
+
+</body>
+</html>

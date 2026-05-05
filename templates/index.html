@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+<title>AI News Intelligence</title>
+
+<link rel="stylesheet" href="/static/style.css">
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css"/>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css"/>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+
+<h2>AI News</h2>
+
+<a href="/">Dashboard</a>
+<a href="#">Harita</a>
+<a href="#">Haberler</a>
+<a href="#">Analiz</a>
+
+</div>
+
+<div class="main">
+
+<div class="navbar">
+AI Destekli Haber Analiz Platformu
+</div>
+
+<div class="cards">
+
+<div class="card">
+<h3>Toplam Haber</h3>
+<p id="total">0</p>
+</div>
+
+<div class="card">
+<h3>Afet</h3>
+<p id="afet">0</p>
+</div>
+
+<div class="card">
+<h3>Spor</h3>
+<p id="spor">0</p>
+</div>
+
+<div class="card">
+<h3>Ekonomi</h3>
+<p id="ekonomi">0</p>
+</div>
+
+</div>
+
+<div class="map-panel">
+
+<div id="map"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+<script>
+
+var map = L.map('map').setView([39,35],6);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+attribution:'© OpenStreetMap'
+}).addTo(map);
+
+/* cluster */
+
+var markers = L.markerClusterGroup();
+
+/* kategori renk */
+
+function getColor(category){
+
+if(category=="afet") return "#ef4444";
+if(category=="spor") return "#22c55e";
+if(category=="siyaset") return "#3b82f6";
+if(category=="ekonomi") return "#f59e0b";
+if(category=="teknoloji") return "#8b5cf6";
+
+return "#64748b";
+
+}
+
+/* haberleri çek */
+
+fetch("/news")
+.then(res=>res.json())
+.then(data=>{
+
+document.getElementById("total").innerText=data.length;
+
+data.forEach(news=>{
+
+if(news.lat!=0){
+
+var marker=L.circleMarker(
+[news.lat,news.lon],
+{
+radius:9,
+color:getColor(news.category),
+fillColor:getColor(news.category),
+fillOpacity:0.9
+});
+
+marker.bindPopup(
+"<b>"+news.title+"</b><br>"+
+"Kategori: "+news.category+"<br>"+
+"<a href='"+news.url+"' target='_blank'>Haberi Oku</a>"
+);
+
+markers.addLayer(marker);
+
+}
+
+});
+
+map.addLayer(markers);
+
+});
+
+</script>
+
+</body>
+
+</html>

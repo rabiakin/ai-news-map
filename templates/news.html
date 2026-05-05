@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+
+<meta charset="UTF-8">
+<title>Haberler</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body {
+background: linear-gradient(135deg,#0f172a,#020617);
+}
+</style>
+
+</head>
+
+<body class="text-white p-6">
+
+<div class="max-w-6xl mx-auto">
+
+<h1 class="text-3xl font-bold mb-6">📰 Haber Akışı</h1>
+
+<!-- 🔍 ARAMA -->
+<input id="search"
+class="w-full p-3 mb-6 rounded-xl bg-gray-900 text-white border border-gray-700 outline-none"
+placeholder="Haber ara...">
+
+<!-- 🎯 FİLTRELER -->
+<div class="flex gap-3 mb-6">
+
+<select id="categoryFilter"
+class="p-2 rounded bg-gray-900 text-white border border-gray-700">
+<option value="">Kategori Seç</option>
+<option value="afet">Afet</option>
+<option value="spor">Spor</option>
+<option value="ekonomi">Ekonomi</option>
+</select>
+
+<select id="sentimentFilter"
+class="p-2 rounded bg-gray-900 text-white border border-gray-700">
+<option value="">Duygu Seç</option>
+<option value="positive">Pozitif</option>
+<option value="negative">Negatif</option>
+<option value="neutral">Nötr</option>
+</select>
+
+</div>
+
+<!-- 📦 HABERLER -->
+<div id="newsContainer" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+</div>
+
+<script>
+
+let allNews = [];
+
+// 🔥 VERİYİ ÇEK
+fetch("/news")
+.then(res=>res.json())
+.then(data=>{
+    allNews = data;
+    render(data);
+});
+
+// 🎨 HABERLERİ BAS
+function render(data){
+
+let html="";
+
+data.forEach(n=>{
+
+let color = "bg-gray-500";
+
+if(n.category==="afet") color="bg-red-500";
+if(n.category==="spor") color="bg-green-500";
+if(n.category==="ekonomi") color="bg-yellow-500";
+
+html += `
+<div class="bg-white/10 backdrop-blur rounded-xl p-5 border border-white/10 hover:scale-[1.02] transition">
+
+<h3 class="text-lg font-semibold mb-3">${n.title}</h3>
+
+<div class="flex gap-2 mb-4">
+<span class="px-3 py-1 text-sm rounded-full ${color}">
+${n.category}
+</span>
+
+<span class="px-3 py-1 text-sm rounded-full bg-blue-500">
+${n.sentiment}
+</span>
+</div>
+
+<a href="${n.url}" target="_blank"
+class="block text-center bg-blue-600 hover:bg-blue-700 p-2 rounded-lg transition">
+Haberi Gör
+</a>
+
+</div>
+`;
+});
+
+document.getElementById("newsContainer").innerHTML = html;
+}
+
+// 🔥 TEK FİLTRE SİSTEMİ (ARMA + SELECT)
+function filterNews(){
+
+let text = document.getElementById("search").value.toLowerCase();
+let category = document.getElementById("categoryFilter").value;
+let sentiment = document.getElementById("sentimentFilter").value;
+
+let filtered = allNews.filter(n => {
+
+return (
+n.title.toLowerCase().includes(text) &&
+(category === "" || n.category === category) &&
+(sentiment === "" || n.sentiment === sentiment)
+);
+
+});
+
+render(filtered);
+}
+
+// 🎯 EVENTLER
+document.getElementById("search").addEventListener("input", filterNews);
+document.getElementById("categoryFilter").addEventListener("change", filterNews);
+document.getElementById("sentimentFilter").addEventListener("change", filterNews);
+
+</script>
+
+</body>
+</html>
