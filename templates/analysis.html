@@ -1,72 +1,79 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-
-<meta charset="UTF-8">
-<title>Analiz</title>
-
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<style>
-body {
-background: linear-gradient(135deg,#020617,#0f172a);
-}
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analiz - Gündem Pusulası</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">Gündem Pusulası</div>
+        <div class="brand-subtitle">Geçmiş veri analizi</div>
+        <a class="nav-link" href="/">Harita</a>
+        <a class="nav-link" href="/dashboard">Genel Bakış</a>
+        <a class="nav-link" href="/haberler">Haberler</a>
+        <a class="nav-link active" href="/analiz">Analiz</a>
+    </aside>
 
-<body class="text-white p-6">
+    <main class="content">
+        <div class="topbar">
+            <div>
+                <p class="eyebrow">Analiz</p>
+                <h1>Haber Verisi Analizi</h1>
+                <p class="muted">Haberler kategori, duygu, şehir ve zaman kırılımında incelenir.</p>
+            </div>
+            <div class="topbar-actions">
+                <button id="refreshButton" class="refresh-btn" type="button">Güncelle</button>
+                <span id="refreshStatus" class="refresh-status"></span>
+            </div>
+        </div>
 
-<div class="max-w-4xl mx-auto">
+        <section class="grid grid-4">
+            <div class="stat"><span>Toplam haber</span><strong id="analysisTotal">0</strong></div>
+            <div class="stat"><span>En yoğun şehir</span><strong id="analysisCity" style="font-size:22px">-</strong></div>
+            <div class="stat"><span>Baskın kategori</span><strong id="analysisCategory" style="font-size:22px">-</strong></div>
+            <div class="stat"><span>Baskın duygu</span><strong id="analysisSentiment" style="font-size:22px">-</strong></div>
+        </section>
 
-<h1 class="text-3xl font-bold mb-8">📊 Haber Analizi</h1>
+        <section class="grid grid-3" style="margin-top:16px">
+            <div class="stat">
+                <span>Aktif zeka modeli</span>
+                <strong id="analysisModel" style="font-size:22px">-</strong>
+            </div>
+            <div class="stat">
+                <span>Model tipi</span>
+                <strong id="analysisModelType" style="font-size:22px">-</strong>
+            </div>
+            <div class="stat">
+                <span>Test doğruluğu</span>
+                <strong id="analysisAccuracy" style="font-size:22px">-</strong>
+            </div>
+        </section>
 
-<div class="bg-white/10 backdrop-blur p-6 rounded-xl border border-white/10">
-
-<canvas id="chart"></canvas>
-
+        <section class="grid grid-2" style="grid-template-columns:1fr 1fr;margin-top:16px">
+            <div class="panel">
+                <h2>Kategori dağılımı</h2>
+                <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+            </div>
+            <div class="panel">
+                <h2>Duygu dağılımı</h2>
+                <div class="chart-box"><canvas id="sentimentChart"></canvas></div>
+            </div>
+            <div class="panel">
+                <h2>Şehir yoğunluğu</h2>
+                <div class="chart-box"><canvas id="cityChart"></canvas></div>
+            </div>
+            <div class="panel">
+                <h2>Zamana göre haber sayısı</h2>
+                <div class="chart-box"><canvas id="timelineChart"></canvas></div>
+            </div>
+        </section>
+    </main>
 </div>
 
-</div>
-
-<script>
-
-fetch("/news")
-.then(res=>res.json())
-.then(data=>{
-
-let afet=0, spor=0, ekonomi=0;
-
-data.forEach(n=>{
-if(n.category==="afet") afet++;
-if(n.category==="spor") spor++;
-if(n.category==="ekonomi") ekonomi++;
-});
-
-new Chart(document.getElementById("chart"),{
-type:"doughnut",
-
-data:{
-labels:["Afet","Spor","Ekonomi"],
-datasets:[{
-data:[afet,spor,ekonomi],
-backgroundColor:["#ef4444","#22c55e","#facc15"]
-}]
-},
-
-options:{
-plugins:{
-legend:{
-labels:{color:"white"}
-}
-}
-}
-
-});
-
-});
-</script>
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/static/script.js"></script>
 </body>
 </html>

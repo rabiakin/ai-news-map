@@ -1,15 +1,16 @@
-import pyodbc
+from db import get_connection, init_db
 
-conn = pyodbc.connect(
-    "DRIVER={SQL Server};"
-    "SERVER=ALEYNA\\SQLEXPRESS;"
-    "DATABASE=ai_news;"
-    "Trusted_Connection=yes;"
-)
 
-cursor = conn.cursor()
+if __name__ == "__main__":
+    init_db()
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT COUNT(*) FROM news")
+    news_count = cursor.fetchone()[0]
+    cursor.execute("SELECT COUNT(*) FROM users")
+    user_count = cursor.fetchone()[0]
+    conn.close()
 
-cursor.execute("SELECT * FROM users")
-print("Bağlantı başarılı!")
-
-conn.close()
+    print("Bağlantı başarılı!")
+    print(f"Haber sayısı: {news_count}")
+    print(f"Kullanıcı sayısı: {user_count}")

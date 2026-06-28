@@ -1,0 +1,58 @@
+from pathlib import Path
+
+
+MODEL_DIR = Path("trained_model")
+_pipeline = None
+_load_error = None
+
+
+def is_trained_model_available():
+    return MODEL_DIR.exists() and (MODEL_DIR / "config.json").exists()
+
+
+def get_model_status():
+    if is_trained_model_available():
+        return {
+            "name": "BERTurk fine-tuned news classifier",
+            "type": "transformer",
+            "available": True,
+            "path": str(MODEL_DIR),
+            "error": _load_error,
+        }
+
+    return {
+        "name": "TF-IDF + Naive Bayes baseline",
+        "type": "baseline",
+        "available": False,
+        "path": "",
+        "error": _load_error,
+    }
+
+
+def predict_with_trained_model(text):
+    global _pipeline, _load_error
+
+    if not is_trained_model_available():
+        return None
+
+    try:
+        if _pipeline is None:
+            from transformers import pipeline
+
+            _pipeline = pipeline(
+                "text-classification",
+                model=str(MODEL_DIR),
+                tokenizer=str(MODEL_DIR),
+                truncation=True,
+                max_length=256,
+            )
+
+        result = _pipeline(text or "", top_k=1)[0]
+        return {
+            "label": result["label"],
+            "confidence": round(float(result["score"]), 4),
+            "model": "BERTurk",
+        }
+    except Exception as exc:
+        _load_error = str(exc)
+        return None

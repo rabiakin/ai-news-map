@@ -1,150 +1,118 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="tr">
 <head>
-
-<meta charset="UTF-8">
-<title>AI News Intelligence</title>
-
-<link rel="stylesheet" href="/static/style.css">
-
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet/dist/leaflet.css"/>
-
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css"/>
-
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css"/>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gündem Pusulası</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
-
 <body>
+<section id="profileGate" class="profile-gate">
+    <div class="profile-gate-card profile-gate-card-clean">
+        <div class="profile-gate-info profile-gate-info-clean">
+            <div class="profile-product">
+                <span class="profile-logo">AI</span>
+                <div>
+                        <strong>Gündem Pusulası</strong>
+                    <span>Akıllı haber takibi</span>
+                </div>
+            </div>
+            <div>
+                <p class="eyebrow">Kişisel haber akışı</p>
+                <h1>İlgilendiğiniz haberleri önce görün.</h1>
+                <p class="muted">Profilinizi seçin; haber akışı, özetler ve öneriler sizin tercihlerinize göre hazırlansın.</p>
+            </div>
+        </div>
 
-<div class="container">
+        <div class="profile-gate-form">
+            <p class="eyebrow">Profil</p>
+            <h1>Devam etmek için profil seçin</h1>
 
-<div class="sidebar">
+            <div class="profile-gate-actions">
+                <select id="gateUserSelect"></select>
+                <button id="useExistingProfile" type="button">Devam et</button>
+            </div>
 
-<h2>AI News</h2>
+            <div class="profile-divider"><span>yeni profil</span></div>
 
-<a href="/">Dashboard</a>
-<a href="#">Harita</a>
-<a href="#">Haberler</a>
-<a href="#">Analiz</a>
+            <form id="gateProfileForm" class="form-stack">
+                <label><span class="form-label">Ad Soyad</span><input name="name" placeholder="Ad Soyad" required></label>
+                <label><span class="form-label">Şehir</span><input name="city" placeholder="İstanbul"></label>
+                <label><span class="form-label">İlgi alanları</span><input name="interests" placeholder="teknoloji, ekonomi, spor"></label>
+                <label><span class="form-label">Anahtar kelimeler</span><input name="keywords" placeholder="yapay zeka, borsa, deprem"></label>
+                <button type="submit">Haber akışını başlat</button>
+            </form>
+        </div>
+    </div>
+</section>
 
-</div>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">Gündem Pusulası</div>
+        <div class="brand-subtitle">Kişisel haber akışı</div>
+        <a class="nav-link active" href="/">Harita</a>
+        <a class="nav-link" href="/dashboard">Genel Bakış</a>
+        <a class="nav-link" href="/haberler">Haberler</a>
+        <a class="nav-link" href="/analiz">Analiz</a>
+        <button id="openProfileGate" class="sidebar-action" type="button">Profil</button>
+    </aside>
 
-<div class="main">
+    <main class="content">
+        <div class="topbar">
+            <div>
+                <p class="eyebrow">Canlı haber akışı</p>
+                <h1>Haber Haritası</h1>
+                <p class="muted">Profilinize uygun haberler, Türkiye haritası ve akıllı özetlerle birlikte listelenir.</p>
+            </div>
+            <div class="topbar-actions">
+                <button id="refreshButton" class="refresh-btn" type="button">Güncelle</button>
+                <span id="refreshStatus" class="refresh-status"></span>
+            </div>
+        </div>
 
-<div class="navbar">
-AI Destekli Haber Analiz Platformu
-</div>
+        <section class="grid grid-4">
+            <div class="stat"><span>Toplam haber</span><strong id="totalNews">0</strong></div>
+            <div class="stat"><span>Öne çıkan</span><strong id="featuredNews">0</strong></div>
+            <div class="stat"><span>Hassas haber</span><strong id="negativeNews">0</strong></div>
+            <div class="stat"><span>Şehir sayısı</span><strong id="cityCount">0</strong></div>
+        </section>
 
-<div class="cards">
+        <section class="panel" style="margin-top:16px">
+            <div class="toolbar">
+                <input id="search" placeholder="Haber, şehir, kaynak veya anahtar kelime ara">
+                <select id="userSelect"></select>
+                <select id="categoryFilter">
+                    <option value="">Tüm kategoriler</option>
+                    <option value="afet">Afet</option>
+                    <option value="spor">Spor</option>
+                    <option value="ekonomi">Ekonomi</option>
+                    <option value="siyaset">Siyaset</option>
+                    <option value="teknoloji">Teknoloji</option>
+                    <option value="sağlık">Sağlık</option>
+                    <option value="eğitim">Eğitim</option>
+                </select>
+                <select id="sentimentFilter">
+                    <option value="">Tüm duygular</option>
+                    <option value="positive">Pozitif</option>
+                    <option value="neutral">Nötr</option>
+                    <option value="negative">Negatif</option>
+                </select>
+                <input id="cityFilter" placeholder="Şehir">
+            </div>
 
-<div class="card">
-<h3>Toplam Haber</h3>
-<p id="total">0</p>
-</div>
-
-<div class="card">
-<h3>Afet</h3>
-<p id="afet">0</p>
-</div>
-
-<div class="card">
-<h3>Spor</h3>
-<p id="spor">0</p>
-</div>
-
-<div class="card">
-<h3>Ekonomi</h3>
-<p id="ekonomi">0</p>
-</div>
-
-</div>
-
-<div class="map-panel">
-
-<div id="map"></div>
-
-</div>
-
-</div>
-
+            <div class="grid grid-main">
+                <div id="map"></div>
+                <div class="news-list" id="newsContainer"></div>
+            </div>
+        </section>
+    </main>
 </div>
 
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-
 <script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
-<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
-<script>
-
-var map = L.map('map').setView([39,35],6);
-
-L.tileLayer(
-'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-{
-attribution:'© OpenStreetMap'
-}).addTo(map);
-
-/* cluster */
-
-var markers = L.markerClusterGroup();
-
-/* kategori renk */
-
-function getColor(category){
-
-if(category=="afet") return "#ef4444";
-if(category=="spor") return "#22c55e";
-if(category=="siyaset") return "#3b82f6";
-if(category=="ekonomi") return "#f59e0b";
-if(category=="teknoloji") return "#8b5cf6";
-
-return "#64748b";
-
-}
-
-/* haberleri çek */
-
-fetch("/news")
-.then(res=>res.json())
-.then(data=>{
-
-document.getElementById("total").innerText=data.length;
-
-data.forEach(news=>{
-
-if(news.lat!=0){
-
-var marker=L.circleMarker(
-[news.lat,news.lon],
-{
-radius:9,
-color:getColor(news.category),
-fillColor:getColor(news.category),
-fillOpacity:0.9
-});
-
-marker.bindPopup(
-"<b>"+news.title+"</b><br>"+
-"Kategori: "+news.category+"<br>"+
-"<a href='"+news.url+"' target='_blank'>Haberi Oku</a>"
-);
-
-markers.addLayer(marker);
-
-}
-
-});
-
-map.addLayer(markers);
-
-});
-
-</script>
-
+<script src="/static/script.js"></script>
 </body>
-
 </html>

@@ -3,3 +3,18 @@ __pycache__/
 *.pyc
 *.db
 .env
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+
+# Trained model
+trained_model/
+
+# Training checkpoints
+training_output/
+
+# Dataset
+data/*.csv

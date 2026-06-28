@@ -1,42 +1,38 @@
-import sqlite3
+from ai_model import calculate_importance, explain_ai_decision, extract_keywords, predict_category_with_details, summarize_news
+from db import get_connection, init_db
 
-conn = sqlite3.connect("news.db")
-cursor = conn.cursor()
 
-cursor.execute("SELECT id, title FROM news")
-rows = cursor.fetchall()
+def update_news_categories():
+    init_db()
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, title, content FROM news")
 
-for row in rows:
+    for row in cursor.fetchall():
+        text = f"{row.title} {row.content}"
+        category_prediction = predict_category_with_details(text)
+        category = category_prediction["label"]
+        importance = calculate_importance(text, category)
+        keywords = extract_keywords(text)
+        summary = summarize_news(row.title, row.content)
+        explanation = explain_ai_decision(category, "neutral", "Türkiye", keywords)
+        cursor.execute(
+            """
+            UPDATE news
+            SET category=?, importance_score=?, ai_summary=?, ai_keywords=?, ai_explanation=?,
+                ai_model=?, ai_confidence=?
+            WHERE id=?
+            """,
+            (
+                category, importance, summary, ",".join(keywords), explanation,
+                category_prediction["model"], category_prediction["confidence"], row.id,
+            ),
+        )
 
-    news_id = row[0]
-    title = row[1].lower()
+    conn.commit()
+    conn.close()
 
-    category = "genel"
 
-    # AFET
-    if any(word in title for word in [
-        "deprem","yangın","sel","kaza","patlama","felaket","ölü","yaralı"
-    ]):
-        category = "afet"
-
-    # SPOR
-    elif any(word in title for word in [
-        "maç","gol","lig","şampiyon","galatasaray","fenerbahçe","beşiktaş","trabzon"
-    ]):
-        category = "spor"
-
-    # EKONOMİ
-    elif any(word in title for word in [
-        "dolar","borsa","ekonomi","faiz","enflasyon","altın","piyasa"
-    ]):
-        category = "ekonomi"
-
-    cursor.execute(
-        "UPDATE news SET category=? WHERE id=?",
-        (category, news_id)
-    )
-
-conn.commit()
-conn.close()
-
-print("Haberler kategorize edildi")
+if __name__ == "__main__":
+    update_news_categories()
+    print("Haberler AI modeli ile kategorize edildi")
